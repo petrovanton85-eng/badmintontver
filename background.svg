@@ -1,0 +1,253 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Wall & hall ambient gradient -->
+    <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d8ece7"/>
+      <stop offset="55%" stop-color="#ebf5f2"/>
+      <stop offset="100%" stop-color="#cfe5df"/>
+    </linearGradient>
+
+    <!-- Sun rays from high windows -->
+    <linearGradient id="sunRay" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.52"/>
+      <stop offset="70%" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Floor wood surrounding court -->
+    <linearGradient id="woodGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d9c3a5"/>
+      <stop offset="45%" stop-color="#ccb08c"/>
+      <stop offset="100%" stop-color="#b89870"/>
+    </linearGradient>
+
+    <!-- Emerald court surface -->
+    <linearGradient id="courtGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1b8c80"/>
+      <stop offset="50%" stop-color="#14766c"/>
+      <stop offset="100%" stop-color="#0d5c54"/>
+    </linearGradient>
+
+    <!-- Net mesh pattern -->
+    <pattern id="netMesh" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M 0 0 L 16 16 M 16 0 L 0 16" stroke="#1f2f2c" stroke-opacity="0.34" stroke-width="1"/>
+    </pattern>
+
+    <!-- Racket string pattern -->
+    <pattern id="racketStrings" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path d="M 0 0 L 0 8 M 0 0 L 8 0" stroke="#ffffff" stroke-opacity="0.55" stroke-width="0.9"/>
+    </pattern>
+
+    <!-- Soft lamp glow -->
+    <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fffef5" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#d8ece7" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Shuttlecock cork gradient -->
+    <linearGradient id="corkGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#f2e6d0"/>
+      <stop offset="100%" stop-color="#cbb494"/>
+    </linearGradient>
+    <linearGradient id="featherGrad" x1="0" y1="0" x2="1" y2="0.8">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#d6e5e1" stop-opacity="0.92"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Back wall -->
+  <rect width="1920" height="540" fill="url(#wallGrad)"/>
+
+  <!-- Subtle vertical acoustic wall panels -->
+  <g stroke="#b7d2cb" stroke-opacity="0.45" stroke-width="2">
+    <line x1="160" y1="0" x2="160" y2="540"/>
+    <line x1="320" y1="0" x2="320" y2="540"/>
+    <line x1="480" y1="0" x2="480" y2="540"/>
+    <line x1="640" y1="0" x2="640" y2="540"/>
+    <line x1="800" y1="0" x2="800" y2="540"/>
+    <line x1="960" y1="0" x2="960" y2="540"/>
+    <line x1="1120" y1="0" x2="1120" y2="540"/>
+    <line x1="1280" y1="0" x2="1280" y2="540"/>
+    <line x1="1440" y1="0" x2="1440" y2="540"/>
+    <line x1="1600" y1="0" x2="1600" y2="540"/>
+    <line x1="1760" y1="0" x2="1760" y2="540"/>
+  </g>
+
+  <!-- High gym windows -->
+  <g opacity="0.9">
+    <rect x="190" y="55" width="220" height="145" rx="6" fill="#f7fcfb" stroke="#9fc2b9" stroke-width="6"/>
+    <rect x="520" y="55" width="220" height="145" rx="6" fill="#f7fcfb" stroke="#9fc2b9" stroke-width="6"/>
+    <rect x="850" y="55" width="220" height="145" rx="6" fill="#f7fcfb" stroke="#9fc2b9" stroke-width="6"/>
+    <rect x="1180" y="55" width="220" height="145" rx="6" fill="#f7fcfb" stroke="#9fc2b9" stroke-width="6"/>
+    <rect x="1510" y="55" width="220" height="145" rx="6" fill="#f7fcfb" stroke="#9fc2b9" stroke-width="6"/>
+    <!-- Window mullions -->
+    <g stroke="#9fc2b9" stroke-width="3">
+      <line x1="300" y1="55" x2="300" y2="200"/>
+      <line x1="630" y1="55" x2="630" y2="200"/>
+      <line x1="960" y1="55" x2="960" y2="200"/>
+      <line x1="1290" y1="55" x2="1290" y2="200"/>
+      <line x1="1620" y1="55" x2="1620" y2="200"/>
+    </g>
+  </g>
+
+  <!-- Soft sun rays -->
+  <polygon points="190,200 410,200 720,900 320,900" fill="url(#sunRay)"/>
+  <polygon points="520,200 740,200 1050,900 680,900" fill="url(#sunRay)"/>
+  <polygon points="1180,200 1400,200 1650,900 1300,900" fill="url(#sunRay)"/>
+
+  <!-- Ceiling trusses -->
+  <rect x="0" y="0" width="1920" height="32" fill="#9fbcb5" opacity="0.55"/>
+  <!-- Overhead gym lamps -->
+  <g>
+    <ellipse cx="420" cy="48" rx="130" ry="48" fill="url(#lampGlow)"/>
+    <ellipse cx="960" cy="48" rx="150" ry="52" fill="url(#lampGlow)"/>
+    <ellipse cx="1500" cy="48" rx="130" ry="48" fill="url(#lampGlow)"/>
+    <rect x="370" y="28" width="100" height="12" rx="4" fill="#6b8b84"/>
+    <rect x="910" y="28" width="100" height="12" rx="4" fill="#6b8b84"/>
+    <rect x="1450" y="28" width="100" height="12" rx="4" fill="#6b8b84"/>
+  </g>
+
+  <!-- Wall baseboard / green lower band -->
+  <rect x="0" y="420" width="1920" height="115" fill="#bdd8d1" opacity="0.7"/>
+  <rect x="0" y="528" width="1920" height="12" fill="#88aaa2"/>
+
+  <!-- Wooden gym floor -->
+  <rect x="0" y="540" width="1920" height="540" fill="url(#woodGrad)"/>
+
+  <!-- Subtle wooden plank perspective lines -->
+  <g stroke="#a98a62" stroke-opacity="0.22" stroke-width="1.5">
+    <line x1="0" y1="590" x2="1920" y2="590"/>
+    <line x1="0" y1="650" x2="1920" y2="650"/>
+    <line x1="0" y1="720" x2="1920" y2="720"/>
+    <line x1="0" y1="805" x2="1920" y2="805"/>
+    <line x1="0" y1="905" x2="1920" y2="905"/>
+    <line x1="0" y1="1015" x2="1920" y2="1015"/>
+  </g>
+
+  <!-- Perspective Badminton Court (emerald green) -->
+  <polygon points="340,565 1580,565 1860,1080 60,1080" fill="url(#courtGrad)" opacity="0.93"/>
+
+  <!-- Crisp white court boundary lines -->
+  <g stroke="#ffffff" stroke-opacity="0.88" fill="none" stroke-linejoin="round">
+    <!-- Outer doubles rectangle -->
+    <polygon points="365,575 1555,575 1810,1055 110,1055" stroke-width="6"/>
+    <!-- Singles sidelines -->
+    <line x1="455" y1="575" x2="235" y2="1055" stroke-width="4"/>
+    <line x1="1465" y1="575" x2="1685" y2="1055" stroke-width="4"/>
+    <!-- Back service lines (doubles) -->
+    <line x1="330" y1="635" x2="1590" y2="635" stroke-width="4"/>
+    <line x1="148" y1="985" x2="1772" y2="985" stroke-width="4"/>
+    <!-- Short service lines -->
+    <line x1="286" y1="720" x2="1634" y2="720" stroke-width="4"/>
+    <line x1="214" y1="860" x2="1706" y2="860" stroke-width="4"/>
+    <!-- Center line -->
+    <line x1="960" y1="575" x2="960" y2="720" stroke-width="4"/>
+    <line x1="960" y1="860" x2="960" y2="1055" stroke-width="4"/>
+  </g>
+
+  <!-- Net shadow on floor -->
+  <rect x="245" y="772" width="1430" height="14" rx="7" fill="#06312d" opacity="0.28"/>
+
+  <!-- Badminton Net posts -->
+  <g>
+    <!-- Left post -->
+    <rect x="242" y="492" width="14" height="286" rx="4" fill="#3a4f4b"/>
+    <rect x="242" y="492" width="5" height="286" rx="2" fill="#6b8580" opacity="0.6"/>
+    <ellipse cx="249" cy="778" rx="18" ry="7" fill="#2a3a37"/>
+    <!-- Right post -->
+    <rect x="1664" y="492" width="14" height="286" rx="4" fill="#3a4f4b"/>
+    <rect x="1664" y="492" width="5" height="286" rx="2" fill="#6b8580" opacity="0.6"/>
+    <ellipse cx="1671" cy="778" rx="18" ry="7" fill="#2a3a37"/>
+  </g>
+
+  <!-- Stretched Badminton Net -->
+  <g>
+    <!-- Slight natural sag curve -->
+    <path d="M 256,515 Q 960,536 1664,515 L 1664,668 Q 960,676 256,668 Z" fill="url(#netMesh)"/>
+    <!-- Side tapes -->
+    <rect x="256" y="515" width="7" height="153" fill="#ffffff" opacity="0.9"/>
+    <rect x="1657" y="515" width="7" height="153" fill="#ffffff" opacity="0.9"/>
+    <!-- Bottom cord -->
+    <path d="M 256,668 Q 960,676 1664,668" stroke="#ffffff" stroke-opacity="0.75" stroke-width="3" fill="none"/>
+    <!-- Top white tape band -->
+    <path d="M 256,512 Q 960,533 1664,512 L 1664,527 Q 960,548 256,527 Z" fill="#ffffff" stroke="#cbd8d5" stroke-width="1"/>
+  </g>
+
+  <!-- Dynamic shuttlecock trajectory arc -->
+  <path d="M 180,330 Q 820,90 1560,360" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="3.5" stroke-dasharray="10 12" stroke-linecap="round"/>
+
+  <!-- Detailed floating Shuttlecock (upper right foreground) -->
+  <g transform="translate(1545, 345) rotate(32) scale(1.15)">
+    <!-- Soft shadow halo -->
+    <ellipse cx="0" cy="40" rx="52" ry="18" fill="#0f766e" opacity="0.12"/>
+    <!-- Feathers cone -->
+    <path d="M -18,-6 L -48,-82 Q 0,-96 48,-82 L 18,-6 Z" fill="url(#featherGrad)" stroke="#7b9992" stroke-width="1.8"/>
+    <!-- Feather ribs -->
+    <g stroke="#8ea9a2" stroke-width="1.4" opacity="0.85">
+      <line x1="-13" y1="-8" x2="-35" y2="-85"/>
+      <line x1="-7" y1="-8" x2="-18" y2="-89"/>
+      <line x1="0" y1="-8" x2="0" y2="-91"/>
+      <line x1="7" y1="-8" x2="18" y2="-89"/>
+      <line x1="13" y1="-8" x2="35" y2="-85"/>
+    </g>
+    <!-- Feather binding strings -->
+    <path d="M -29,-34 Q 0,-29 29,-34" fill="none" stroke="#0f766e" stroke-opacity="0.55" stroke-width="2.2"/>
+    <path d="M -39,-58 Q 0,-52 39,-58" fill="none" stroke="#0f766e" stroke-opacity="0.45" stroke-width="1.8"/>
+    <!-- Red/teal collar tape -->
+    <path d="M -19,-7 Q 0,-1 19,-7 L 19,2 Q 0,8 -19,2 Z" fill="#0f766e"/>
+    <!-- Cork base -->
+    <path d="M -19,1 Q -19,26 0,26 Q 19,26 19,1 Z" fill="url(#corkGrad)" stroke="#a38b6d" stroke-width="1.4"/>
+  </g>
+
+  <!-- Stylized Badminton Racket 1 (bottom-left accent) -->
+  <g transform="translate(210, 910) rotate(-32) scale(1.05)" opacity="0.88">
+    <!-- Shadow -->
+    <ellipse cx="0" cy="-95" rx="74" ry="96" fill="#052e2a" opacity="0.18" transform="translate(12, 16)"/>
+    <!-- Racket head -->
+    <ellipse cx="0" cy="-100" rx="68" ry="92" fill="url(#racketStrings)" stroke="#0f766e" stroke-width="11"/>
+    <ellipse cx="0" cy="-100" rx="68" ry="92" fill="none" stroke="#e6f4f1" stroke-width="2.5"/>
+    <!-- T-joint & shaft -->
+    <path d="M -12,-10 L 12,-10 L 5,18 L -5,18 Z" fill="#0b4f4a"/>
+    <rect x="-4" y="16" width="8" height="165" rx="3" fill="#2c3e3a"/>
+    <!-- Grip -->
+    <rect x="-9" y="176" width="18" height="118" rx="5" fill="#0f766e"/>
+    <g stroke="#5eead4" stroke-opacity="0.55" stroke-width="2">
+      <line x1="-9" y1="196" x2="9" y2="206"/>
+      <line x1="-9" y1="216" x2="9" y2="226"/>
+      <line x1="-9" y1="236" x2="9" y2="246"/>
+      <line x1="-9" y1="256" x2="9" y2="266"/>
+      <line x1="-9" y1="276" x2="9" y2="286"/>
+    </g>
+    <rect x="-11" y="290" width="22" height="10" rx="3" fill="#1e2d2a"/>
+  </g>
+
+  <!-- Stylized Badminton Racket 2 (bottom-right accent, golden-amber) -->
+  <g transform="translate(1735, 920) rotate(28) scale(0.96)" opacity="0.86">
+    <!-- Shadow -->
+    <ellipse cx="0" cy="-95" rx="74" ry="96" fill="#052e2a" opacity="0.18" transform="translate(-10, 16)"/>
+    <!-- Racket head -->
+    <ellipse cx="0" cy="-100" rx="68" ry="92" fill="url(#racketStrings)" stroke="#d97706" stroke-width="11"/>
+    <ellipse cx="0" cy="-100" rx="68" ry="92" fill="none" stroke="#fef3c7" stroke-width="2.5"/>
+    <!-- T-joint & shaft -->
+    <path d="M -12,-10 L 12,-10 L 5,18 L -5,18 Z" fill="#92400e"/>
+    <rect x="-4" y="16" width="8" height="165" rx="3" fill="#3b3126"/>
+    <!-- Grip -->
+    <rect x="-9" y="176" width="18" height="118" rx="5" fill="#b45309"/>
+    <g stroke="#fde68a" stroke-opacity="0.55" stroke-width="2">
+      <line x1="-9" y1="196" x2="9" y2="206"/>
+      <line x1="-9" y1="216" x2="9" y2="226"/>
+      <line x1="-9" y1="236" x2="9" y2="246"/>
+      <line x1="-9" y1="256" x2="9" y2="266"/>
+      <line x1="-9" y1="276" x2="9" y2="286"/>
+    </g>
+    <rect x="-11" y="290" width="22" height="10" rx="3" fill="#2c241b"/>
+  </g>
+
+  <!-- Subtle corner decorative floating shuttlecock (small, left side) -->
+  <g transform="translate(185, 330) rotate(-18) scale(0.5)" opacity="0.82">
+    <path d="M -18,-6 L -48,-82 Q 0,-96 48,-82 L 18,-6 Z" fill="url(#featherGrad)" stroke="#7b9992" stroke-width="2"/>
+    <path d="M -19,-7 Q 0,-1 19,-7 L 19,2 Q 0,8 -19,2 Z" fill="#d97706"/>
+    <path d="M -19,1 Q -19,26 0,26 Q 19,26 19,1 Z" fill="url(#corkGrad)" stroke="#a38b6d" stroke-width="1.5"/>
+  </g>
+</svg>

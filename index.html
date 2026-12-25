@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Турнир по бадминтону — 3 лиги</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🏸</div>
+        <div>
+          <h1 id="tournamentTitleDisplay">Турнир по бадминтону (3 лиги)</h1>
+          <p class="subtitle">Лига 1 (7 пар) • Лига 2 (6 пар) • Лига 3 (9 пар) — парный разряд</p>
+        </div>
+      </div>
+
+      <div class="header-stats">
+        <button class="online-status-chip" id="onlineStatusBtn" title="Настроить онлайн-табло в реальном времени">
+          <span class="online-dot" id="onlineStatusDot"></span>
+          <span id="onlineStatusLabel">Локально</span>
+        </button>
+        <div class="stat-chip">
+          <span class="stat-label">Всего матчей</span>
+          <strong id="globalProgressText">0 / 0</strong>
+        </div>
+        <div class="header-actions no-print">
+          <button class="btn btn-ghost btn-sm" id="settingsBtn" title="Настройки формата матчей">Настройки</button>
+          <button class="btn btn-ghost btn-sm" id="exportJsonBtn" title="Сохранить турнир в JSON">Экспорт</button>
+          <label class="btn btn-ghost btn-sm file-btn" title="Загрузить турнир из JSON">
+            Импорт
+            <input type="file" id="importJsonInput" accept="application/json" hidden>
+          </label>
+          <button class="btn btn-ghost btn-sm" id="printBtn" title="Печать">Печать</button>
+        </div>
+      </div>
+    </div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="overallProgressBar" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <nav class="league-nav no-print" aria-label="Выбор лиги">
+    <div class="league-nav-inner">
+      <button class="league-tab active" data-league="league1">
+        <span class="league-tab-title">Лига 1</span>
+        <span class="league-tab-sub">7 пар (4 + 3)</span>
+      </button>
+      <button class="league-tab" data-league="league2">
+        <span class="league-tab-title">Лига 2</span>
+        <span class="league-tab-sub">6 пар (3 + 3)</span>
+      </button>
+      <button class="league-tab" data-league="league3">
+        <span class="league-tab-title">Лига 3</span>
+        <span class="league-tab-sub">9 пар (3 + 3 + 3)</span>
+      </button>
+      <button class="league-tab" data-league="schedule">
+        <span class="league-tab-title">Расписание и корты</span>
+        <span class="league-tab-sub">Онлайн-табло и вызов</span>
+      </button>
+      <button class="league-tab" data-league="all-results">
+        <span class="league-tab-title">Все итоги</span>
+        <span class="league-tab-sub">Сводка 3 лиг</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div id="leagueSubnav" class="subnav-bar no-print">
+      <div class="subnav-pills">
+        <button class="subtab-btn active" data-subtab="setup">1. Пары и группы</button>
+        <button class="subtab-btn" data-subtab="groups">2. Групповой этап</button>
+        <button class="subtab-btn" data-subtab="playoff">3. Плей-офф и утешительные</button>
+        <button class="subtab-btn" data-subtab="results">4. Итоги лиги</button>
+      </div>
+      <div class="subnav-progress" id="leagueProgressBadge"></div>
+    </div>
+
+    <div id="appRoot"></div>
+  </main>
+
+  <!-- MODAL: SETTINGS -->
+  <div class="modal-backdrop hidden no-print" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Настройки турнира</h3>
+        <button class="btn-icon-close" data-close-modal="settingsModal" aria-label="Закрыть">×</button>
+      </div>
+      <div class="settings-grid">
+        <div class="field">
+          <label for="tournamentNameInput">Название турнира</label>
+          <input type="text" id="tournamentNameInput">
+        </div>
+        <div class="field">
+          <label for="groupFormatSelect">Формат по умолчанию (для всех групп)</label>
+          <select id="groupFormatSelect">
+            <option value="21x3">21×3 (до 2 побед)</option>
+            <option value="15x3">15×3 (до 2 побед)</option>
+            <option value="30x1">1 гейм до 30</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="playoffFormatSelect">Формат матчей в плей-офф</label>
+          <select id="playoffFormatSelect">
+            <option value="21x3">21×3 (до 2 побед)</option>
+            <option value="15x3">15×3 (до 2 побед)</option>
+            <option value="30x1">1 гейм до 30</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="targetPointsInput">Очков в партии (ориентир)</label>
+          <input type="number" id="targetPointsInput" min="5" max="30" value="21">
+        </div>
+        <div class="field">
+          <label for="courtsCountInput">Количество кортов (для авто-протоколов)</label>
+          <input type="number" id="courtsCountInput" min="1" max="16" value="3">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger-outline" id="resetEntireTournamentBtn">Сбросить весь турнир</button>
+        <button class="btn btn-primary" data-close-modal="settingsModal">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BULK EDIT PAIRS -->
+  <div class="modal-backdrop hidden no-print" id="bulkModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="bulkModalTitle">Загрузить список пар</h3>
+        <button class="btn-icon-close" data-close-modal="bulkModal" aria-label="Закрыть">×</button>
+      </div>
+      <p class="muted" id="bulkModalHint">По одной паре на строку (например: Иванов / Петров).</p>
+      <textarea id="bulkNamesTextarea" rows="10"></textarea>
+      <div class="modal-footer">
+        <label class="checkbox-label">
+          <input type="checkbox" id="bulkShuffleCheckbox">
+          Сразу перемешать по группам
+        </label>
+        <div class="toolbar">
+          <button class="btn btn-secondary" data-close-modal="bulkModal">Отмена</button>
+          <button class="btn btn-primary" id="applyBulkBtn">Применить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SCORE ENTRY -->
+  <div class="modal-backdrop hidden no-print" id="scoreModal">
+    <div class="modal-card score-modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="badge" id="scoreModalBadge">Матч</span>
+          <h3 id="scoreModalTitle">Ввод счёта</h3>
+        </div>
+        <button class="btn-icon-close" data-close-modal="scoreModal" aria-label="Закрыть">×</button>
+      </div>
+      <div class="score-players-header">
+        <div class="score-player-name" id="scoreModalP1">Пара 1</div>
+        <div class="score-vs">vs</div>
+        <div class="score-player-name" id="scoreModalP2">Пара 2</div>
+      </div>
+      <div id="scoreSetsContainer" class="sets-editor"></div>
+      <div id="scoreValidationMsg" class="validation-msg"></div>
+      <div class="modal-footer">
+        <button class="btn btn-danger-outline" id="clearMatchScoreBtn">Очистить матч</button>
+        <div class="toolbar">
+          <button class="btn btn-secondary" id="printScoreModalProtocolBtn" title="Распечатать протокол для судьи">🖨 Протокол</button>
+          <button class="btn btn-secondary" data-close-modal="scoreModal">Отмена</button>
+          <button class="btn btn-primary" id="saveScoreBtn">Сохранить счёт</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PROTOCOL PREVIEW -->
+  <div class="modal-backdrop hidden no-print" id="protocolPreviewModal">
+    <div class="modal-card protocol-modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="badge">A4 — верхняя половина листа</span>
+          <h3 id="protocolModalTitle">Протокол для судьи</h3>
+        </div>
+        <button class="btn-icon-close" data-close-modal="protocolPreviewModal" aria-label="Закрыть">×</button>
+      </div>
+      <div class="protocol-preview-controls">
+        <div class="field">
+          <label for="protocolCourtInput">Номер корта (заполняется автоматически)</label>
+          <input type="text" id="protocolCourtInput" placeholder="Авто (1, 2, 3...)">
+        </div>
+        <div class="field">
+          <label for="protocolRefInput">ФИО судьи (необязательно)</label>
+          <input type="text" id="protocolRefInput" placeholder="Оставьте пустым для заполнения вручную">
+        </div>
+      </div>
+      <div class="protocol-preview-scroll">
+        <div id="protocolPreviewBox"></div>
+      </div>
+      <div class="modal-footer">
+        <span class="muted" id="protocolCountHint">1 лист A4 (заполняется верхняя половина)</span>
+        <div class="toolbar">
+          <button class="btn btn-secondary" data-close-modal="protocolPreviewModal">Закрыть</button>
+          <button class="btn btn-primary" id="confirmPrintProtocolBtn">🖨 Печать протокола</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINT-ONLY PROTOCOL CONTAINER -->
+  <div id="protocolPrintArea" class="protocol-print-area"></div>
+
+  <!-- MODAL: ONLINE REALTIME SYNC -->
+  <div class="modal-backdrop hidden no-print" id="onlineModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="badge">Синхронизация в реальном времени</span>
+          <h3>Онлайн-табло турнира</h3>
+        </div>
+        <button class="btn-icon-close" data-close-modal="onlineModal" aria-label="Закрыть">×</button>
+      </div>
+
+      <div class="info-banner" style="margin-bottom: 12px; font-size: 12.5px;">
+        <strong>Как подключить за 2 минуты (бесплатно):</strong><br>
+        1. Зайдите на <strong>console.firebase.google.com</strong> → создайте проект.<br>
+        2. Откройте <strong>Realtime Database → Создать базу</strong> (режим тестирования — <em>test mode</em>).<br>
+        3. Скопируйте URL базы вида <code>https://...firebasedatabase.app</code> и вставьте ниже.
+      </div>
+
+      <div class="settings-grid" style="grid-template-columns: 1fr;">
+        <div class="field">
+          <label for="onlineDbUrlInput">URL базы Firebase Realtime Database</label>
+          <input type="url" id="onlineDbUrlInput" placeholder="https://my-badminton-default-rtdb.europe-west1.firebasedatabase.app">
+        </div>
+      </div>
+
+      <div class="settings-grid" style="margin-top: 10px;">
+        <div class="field">
+          <label for="onlineRoomInput">Код турнира (комнаты)</label>
+          <input type="text" id="onlineRoomInput" placeholder="family-2026" value="family-2026">
+        </div>
+        <div class="field">
+          <label for="onlineRoleSelect">Режим работы</label>
+          <select id="onlineRoleSelect">
+            <option value="admin">Организатор (можно менять счёт)</option>
+            <option value="viewer">Зритель (только просмотр)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="onlinePinInput">PIN-код организатора (необяз.)</label>
+          <input type="text" id="onlinePinInput" placeholder="например, 1234">
+        </div>
+      </div>
+
+      <div id="onlineShareBox" class="online-share-box hidden">
+        <div class="muted" style="margin-bottom: 6px;"><strong>Ссылка для зрителей и игроков</strong> (откроется сразу в режиме онлайн-табло):</div>
+        <div style="display: flex; gap: 6px;">
+          <input type="text" id="onlineShareUrlInput" readonly>
+          <button class="btn btn-secondary btn-sm" id="copyShareUrlBtn">Копировать</button>
+        </div>
+      </div>
+
+      <div id="onlineConnectionMsg" class="validation-msg info" style="margin-top: 10px;"></div>
+
+      <div class="modal-footer">
+        <div class="toolbar">
+          <button class="btn btn-danger-outline btn-sm" id="disconnectOnlineBtn">Отключиться</button>
+          <button class="btn btn-secondary btn-sm" id="forcePushOnlineBtn">Отправить мои данные</button>
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-secondary" data-close-modal="onlineModal">Закрыть</button>
+          <button class="btn btn-primary" id="connectOnlineBtn">Подключиться</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
