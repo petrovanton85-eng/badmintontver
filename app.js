@@ -943,10 +943,10 @@
             <td class="name-col"><strong>${escapeHtml(r.pair.name)}</strong></td>
             <td>${r.played}</td>
             <td><strong>${r.wins}</strong></td>
-            <td>${r.losses}</td>
+            <td class="col-hide-sm">${r.losses}</td>
             <td>${r.setsWon}:${r.setsLost}</td>
-            <td>${sd}</td>
-            <td>${r.ptsFor}:${r.ptsAgainst}</td>
+            <td class="col-hide-sm">${sd}</td>
+            <td class="col-hide-sm">${r.ptsFor}:${r.ptsAgainst}</td>
             <td>${pd}</td>
           </tr>
         `;
@@ -959,17 +959,17 @@
 
     return `
       <div class="table-wrap">
-        <table class="standings-table">
+        <table class="standings-table standings-rr">
           <thead>
             <tr>
               <th>#</th>
               <th class="name-col">Пара</th>
               <th title="Игры">И</th>
               <th title="Победы">В</th>
-              <th title="Поражения">П</th>
+              <th class="col-hide-sm" title="Поражения">П</th>
               <th>Партии</th>
-              <th>±П</th>
-              <th>Очки</th>
+              <th class="col-hide-sm">±П</th>
+              <th class="col-hide-sm">Очки</th>
               <th>±О</th>
             </tr>
           </thead>
@@ -1882,9 +1882,9 @@
 
         return `
           <tr class="queue-table-row ${rowClass}">
-            <td>${idx + 1}</td>
+            <td class="col-hide-sm">${idx + 1}</td>
             <td><span class="badge">${escapeHtml(it.leagueTitle)}</span></td>
-            <td style="text-align:left; font-size:12.5px; color: var(--text-muted);">${escapeHtml(it.stageLabel)}</td>
+            <td class="col-hide-sm" style="text-align:left; font-size:12.5px; color: var(--text-muted);">${escapeHtml(it.stageLabel)}</td>
             <td class="name-col">
               <strong>${escapeHtml(it.p1Name)}</strong>${c1Badge}
               <span class="muted"> vs </span>
@@ -1934,12 +1934,12 @@
         </div>
 
         <div class="table-wrap">
-          <table class="standings-table">
+          <table class="standings-table queue-table">
             <thead>
               <tr>
-                <th>#</th>
+                <th class="col-hide-sm">#</th>
                 <th>Лига</th>
-                <th style="text-align:left;">Стадия</th>
+                <th class="col-hide-sm" style="text-align:left;">Стадия</th>
                 <th class="name-col">Встреча</th>
                 <th>Статус / Счёт</th>
                 <th class="no-print">На корт №</th>
