@@ -2344,7 +2344,7 @@
     document.getElementById("scoreModalP1").textContent = p1.name;
     document.getElementById("scoreModalP2").textContent = p2.name;
 
-    const currentSets = kind === "group" ? match.sets : (state.leagues[leagueId].playoffScores[matchId] || []);
+    const currentSets = kind === "group" ? (match.sets || []) : (state.leagues[leagueId].playoffScores[matchId] || []);
     let html = "";
     for (let i = 0; i < maxSets; i++) {
       const s = currentSets[i] || ["", ""];
