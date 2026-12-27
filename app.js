@@ -2399,19 +2399,39 @@
     document.getElementById("scoreModalP2").textContent = p2.name;
 
     const currentSets = kind === "group" ? (match.sets || []) : (state.leagues[leagueId].playoffScores[matchId] || []);
+    const quickVal = fmt.targetPoints || 21;
     let html = "";
     for (let i = 0; i < maxSets; i++) {
       const s = currentSets[i] || ["", ""];
       html += `
         <div class="set-row">
           <label>Партия ${i + 1}</label>
-          <input type="number" min="0" max="40" data-set-idx="${i}" data-side="0" value="${s[0] !== "" ? s[0] : ""}" placeholder="—">
+          <div style="display:flex; align-items:center; gap:4px;">
+            <input type="number" min="0" max="40" data-set-idx="${i}" data-side="0" value="${s[0] !== "" ? s[0] : ""}" placeholder="—" style="width:100%;">
+            <button type="button" class="btn btn-secondary btn-sm" data-quick-set="${i}" data-quick-side="0" data-quick-val="${quickVal}" title="Поставить ${quickVal} очков" style="padding:4px 7px; font-weight:700; min-width:34px; flex-shrink:0;">${quickVal}</button>
+          </div>
           <span class="set-colon">:</span>
-          <input type="number" min="0" max="40" data-set-idx="${i}" data-side="1" value="${s[1] !== "" ? s[1] : ""}" placeholder="—">
+          <div style="display:flex; align-items:center; gap:4px;">
+            <button type="button" class="btn btn-secondary btn-sm" data-quick-set="${i}" data-quick-side="1" data-quick-val="${quickVal}" title="Поставить ${quickVal} очков" style="padding:4px 7px; font-weight:700; min-width:34px; flex-shrink:0;">${quickVal}</button>
+            <input type="number" min="0" max="40" data-set-idx="${i}" data-side="1" value="${s[1] !== "" ? s[1] : ""}" placeholder="—" style="width:100%;">
+          </div>
         </div>
       `;
     }
-    document.getElementById("scoreSetsContainer").innerHTML = html;
+    const setsContainer = document.getElementById("scoreSetsContainer");
+    setsContainer.innerHTML = html;
+    setsContainer.querySelectorAll("[data-quick-set]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = btn.dataset.quickSet;
+        const side = btn.dataset.quickSide;
+        const otherSide = side === "0" ? "1" : "0";
+        const val = btn.dataset.quickVal;
+        const targetInput = setsContainer.querySelector(`input[data-set-idx="${idx}"][data-side="${side}"]`);
+        const otherInput = setsContainer.querySelector(`input[data-set-idx="${idx}"][data-side="${otherSide}"]`);
+        if (targetInput) targetInput.value = val;
+        if (otherInput) otherInput.focus();
+      });
+    });
     document.getElementById("scoreValidationMsg").textContent = "";
     document.getElementById("scoreModal").classList.remove("hidden");
     const first = document.querySelector("#scoreSetsContainer input");
