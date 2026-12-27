@@ -29,6 +29,14 @@
     return getFormatSpec(state.playoffFormat || "21x3");
   }
 
+  function getLeagueGroups(leagueId) {
+    const lState = state.leagues[leagueId];
+    if (lState && Array.isArray(lState.groups) && lState.groups.length > 0) {
+      return lState.groups;
+    }
+    return LEAGUE_META[leagueId].groups;
+  }
+
   const LEAGUE_META = {
     league1: {
       id: "league1",
@@ -234,15 +242,15 @@
     const remoteState = data.state || (data.leagues ? data : null);
     if (!remoteState || !remoteState.leagues) return;
     if (data.updatedBy === CLIENT_ID && data.updatedAt && data.updatedAt === lastRemoteTs) return;
-    if (data.updatedAt && data.updatedAt <= lastRemoteTs) return;
+    if (data.updatedBy === CLIENT_ID && data.updatedAt && data.updatedAt <= lastRemoteTs) return;
 
-    lastRemoteTs = data.updatedAt || Date.now();
+    lastRemoteTs = Math.max(lastRemoteTs, data.updatedAt || Date.now());
     state = remoteState;
     LEAGUE_IDS.forEach((id) => {
       if (state.leagues[id] && !state.leagues[id].playoffScores) state.leagues[id].playoffScores = {};
       if (state.leagues[id] && !state.leagues[id].groupFormats) {
         state.leagues[id].groupFormats = {};
-        LEAGUE_META[id].groups.forEach((g) => {
+        getLeagueGroups(id).forEach((g) => {
           state.leagues[id].groupFormats[g.id] = state.defaultGroupFormat || "21x3";
         });
       }
@@ -253,8 +261,49 @@
     } catch {
       // ignore
     }
-    render();
+    if (!currentScoreContext) {
+      render();
+    }
   }
+  async function patchMatchToOnline(leagueId, kind, matchId, sets) {
+    if (!onlineCfg.enabled || onlineCfg.role !== "admin" || !onlineCfg.dbUrl) return;
+    const base = normalizeDbUrl(onlineCfg.dbUrl);
+    const room = encodeURIComponent((onlineCfg.room || "family-2026").trim().replace(/[^\w\-]/g, "_"));
+    const ts = Date.now();
+    lastRemoteTs = ts;
+
+    try {
+      let path = "";
+      if (kind === "group") {
+        const mIdx = state.leagues[leagueId].groupMatches.findIndex((x) => x.id === matchId);
+        if (mIdx < 0) return;
+        path = `${base}/tournaments/${room}/state/leagues/${leagueId}/groupMatches/${mIdx}/sets.json`;
+      } else {
+        path = `${base}/tournaments/${room}/state/leagues/${leagueId}/playoffScores/${matchId}.json`;
+      }
+
+      const res = await fetch(path, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(sets)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      await fetch(`${base}/tournaments/${room}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ updatedAt: ts, updatedBy: CLIENT_ID })
+      });
+
+      onlineConnected = true;
+      onlineError = false;
+      updateOnlineStatusUI();
+    } catch {
+      onlineError = true;
+      updateOnlineStatusUI();
+    }
+  }
+
 
   async function pullOnlineOnce() {
     if (!onlineCfg.dbUrl) return false;
@@ -552,7 +601,7 @@
         if (!parsed.leagues[id].playoffScores) parsed.leagues[id].playoffScores = {};
         if (!parsed.leagues[id].groupFormats) {
           parsed.leagues[id].groupFormats = {};
-          LEAGUE_META[id].groups.forEach((g) => {
+          getLeagueGroups(id).forEach((g) => {
             parsed.leagues[id].groupFormats[g.id] = parsed.defaultGroupFormat || "21x3";
           });
         }
@@ -1122,7 +1171,7 @@
 
   function renderSetupView(leagueId) {
     const meta = LEAGUE_META[leagueId];
-    const groupsHtml = meta.groups
+    const groupsHtml = getLeagueGroups(leagueId)
       .map((g) => {
         const pairs = getGroupPairs(leagueId, g.id);
         const rows = pairs
@@ -1142,6 +1191,7 @@
               <div class="toolbar" style="gap:6px;">
                 ${renderGroupFormatSelectHtml(leagueId, g.id)}
                 <span class="badge">${g.size} пары</span>
+                <button class="btn btn-danger-outline btn-sm no-print" data-remove-group="${g.id}" data-league-id="${leagueId}" title="Удалить группу">✕</button>
               </div>
             </div>
             <div class="pair-edit-list">${rows}</div>
@@ -1158,6 +1208,8 @@
             <p class="muted">${meta.description}</p>
           </div>
           <div class="toolbar no-print">
+            <button class="btn btn-secondary" id="addGroup3Btn">+ Группа (3 пары)</button>
+            <button class="btn btn-secondary" id="addGroup4Btn">+ Группа (4 пары)</button>
             <button class="btn btn-secondary" id="shuffleLeagueBtn">Случайная жеребьёвка</button>
             <button class="btn btn-secondary" id="bulkLeagueBtn">Загрузить списком</button>
             <button class="btn btn-danger-outline" id="resetLeagueScoresBtn">Сбросить счёт лиги</button>
@@ -1178,7 +1230,7 @@
     const lState = state.leagues[leagueId];
     const standings = computeLeagueGroupStandings(leagueId);
 
-    const blocks = meta.groups
+    const blocks = getLeagueGroups(leagueId)
       .map((g) => {
         const rows = standings[g.id];
         const matches = lState.groupMatches.filter((m) => m.group === g.id);
@@ -1556,9 +1608,8 @@
     const groupQueues = {};
     let maxGroupLen = 0;
     LEAGUE_IDS.forEach((lid) => {
-      const meta = LEAGUE_META[lid];
       const lState = state.leagues[lid];
-      const byGroup = meta.groups.map((g) => lState.groupMatches.filter((m) => m.group === g.id));
+      const byGroup = getLeagueGroups(lid).map((g) => lState.groupMatches.filter((m) => m.group === g.id));
       const maxInG = Math.max(0, ...byGroup.map((arr) => arr.length));
       const interleaved = [];
       for (let r = 0; r < maxInG; r++) {
@@ -2028,6 +2079,18 @@
     const goPlayoff = document.getElementById("goToPlayoffBtn");
     if (goPlayoff) goPlayoff.addEventListener("click", () => { activeSubtab = "playoff"; render(); });
 
+    const addG3 = document.getElementById("addGroup3Btn");
+    if (addG3) addG3.addEventListener("click", () => addGroupToLeague(activeLeague, 3));
+
+    const addG4 = document.getElementById("addGroup4Btn");
+    if (addG4) addG4.addEventListener("click", () => addGroupToLeague(activeLeague, 4));
+
+    root.querySelectorAll("[data-remove-group]").forEach((btn) => {
+      btn.addEventListener("click", () =>
+        removeGroupFromLeague(btn.dataset.leagueId, btn.dataset.removeGroup)
+      );
+    });
+
     const shuffleBtn = document.getElementById("shuffleLeagueBtn");
     if (shuffleBtn) shuffleBtn.addEventListener("click", () => shuffleLeague(activeLeague));
 
@@ -2080,6 +2143,93 @@
   }
 
   // ---------- Actions ----------
+  function addGroupToLeague(leagueId, size = 3) {
+    const lState = state.leagues[leagueId];
+    if (!Array.isArray(lState.groups)) {
+      lState.groups = LEAGUE_META[leagueId].groups.map((g) => ({ ...g }));
+    }
+
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const usedIds = new Set(lState.groups.map((g) => g.id));
+    let nextId = null;
+    for (const ch of alphabet) {
+      if (!usedIds.has(ch)) {
+        nextId = ch;
+        break;
+      }
+    }
+    if (!nextId) {
+      showToast("Достигнут лимит групп");
+      return;
+    }
+
+    const groupObj = { id: nextId, name: `Группа ${nextId}`, size: size === 4 ? 4 : 3 };
+    lState.groups.push(groupObj);
+
+    if (!lState.groupFormats) lState.groupFormats = {};
+    lState.groupFormats[nextId] = state.defaultGroupFormat || "21x3";
+
+    const ids = [];
+    for (let slot = 0; slot < groupObj.size; slot++) {
+      const id = `${leagueId}_${nextId}_${slot}`;
+      lState.pairs.push({
+        id,
+        name: `Пара ${nextId}${slot + 1}`,
+        group: nextId,
+        slot
+      });
+      ids.push(id);
+    }
+
+    roundRobinPairs(groupObj.size).forEach(([a, b], mIdx) => {
+      lState.groupMatches.push({
+        id: `${leagueId}_g_${nextId}_${mIdx}`,
+        group: nextId,
+        p1Id: ids[a],
+        p2Id: ids[b],
+        sets: []
+      });
+    });
+
+    saveState();
+    render();
+    showToast(`Добавлена ${groupObj.name} (${groupObj.size} пары)`);
+  }
+
+  function removeGroupFromLeague(leagueId, groupId) {
+    const lState = state.leagues[leagueId];
+    if (!Array.isArray(lState.groups)) {
+      lState.groups = LEAGUE_META[leagueId].groups.map((g) => ({ ...g }));
+    }
+    if (lState.groups.length <= 1) {
+      showToast("В лиге должна остаться хотя бы одна группа");
+      return;
+    }
+
+    const hasScores = lState.groupMatches.some((m) => m.group === groupId && m.sets && m.sets.length > 0);
+    if (hasScores && !confirm(`В Группе ${groupId} уже есть сыгранные матчи. Удалить группу и её результаты?`)) {
+      return;
+    }
+
+    lState.groups = lState.groups.filter((g) => g.id !== groupId);
+    lState.pairs = lState.pairs.filter((p) => p.group !== groupId);
+    lState.groupMatches = lState.groupMatches.filter((m) => m.group !== groupId);
+    if (lState.groupFormats) delete lState.groupFormats[groupId];
+
+    if (state.courtAssignments) {
+      Object.keys(state.courtAssignments).forEach((cStr) => {
+        const a = state.courtAssignments[cStr];
+        if (a && a.leagueId === leagueId && a.kind === "group" && a.matchId.includes(`_g_${groupId}_`)) {
+          delete state.courtAssignments[cStr];
+        }
+      });
+    }
+
+    saveState();
+    render();
+    showToast(`Группа ${groupId} удалена`);
+  }
+
   function shuffleLeague(leagueId) {
     const lState = state.leagues[leagueId];
     const hasScores = lState.groupMatches.some((m) => m.sets && m.sets.length) ||
@@ -2271,7 +2421,12 @@
       });
     }
 
-    saveState();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // ignore
+    }
+    patchMatchToOnline(leagueId, kind, matchId, sets);
     currentScoreContext = null;
     closeModal("scoreModal");
     render();
@@ -2534,7 +2689,7 @@
       state.defaultGroupFormat = fmtId;
       LEAGUE_IDS.forEach((lid) => {
         if (!state.leagues[lid].groupFormats) state.leagues[lid].groupFormats = {};
-        LEAGUE_META[lid].groups.forEach((g) => {
+        getLeagueGroups(lid).forEach((g) => {
           state.leagues[lid].groupFormats[g.id] = fmtId;
         });
       });
