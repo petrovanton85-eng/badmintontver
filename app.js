@@ -1353,6 +1353,7 @@
             </div>
             <div class="toolbar no-print">
               <button class="btn btn-secondary btn-sm" id="printLeaguePlayoffProtocolsBtn">🖨 Протоколы плей-офф</button>
+              <button class="btn btn-ghost btn-sm" id="simulateAllPlayoffsBtn">Тест: заполнить плей-офф (все лиги)</button>
             </div>
           </div>
         </div>
@@ -1383,6 +1384,7 @@
             </div>
             <div class="toolbar no-print">
               <button class="btn btn-secondary btn-sm" id="printLeaguePlayoffProtocolsBtn">🖨 Протоколы плей-офф</button>
+              <button class="btn btn-ghost btn-sm" id="simulateAllPlayoffsBtn">Тест: заполнить плей-офф (все лиги)</button>
             </div>
           </div>
         </div>
@@ -1418,6 +1420,7 @@
           </div>
           <div class="toolbar no-print">
             <button class="btn btn-secondary btn-sm" id="printLeaguePlayoffProtocolsBtn">🖨 Протоколы плей-офф</button>
+              <button class="btn btn-ghost btn-sm" id="simulateAllPlayoffsBtn">Тест: заполнить плей-офф (все лиги)</button>
           </div>
         </div>
       </div>
@@ -2103,6 +2106,9 @@
     const simBtn = document.getElementById("simulateGroupsBtn");
     if (simBtn) simBtn.addEventListener("click", () => simulateGroupMatches(activeLeague));
 
+    const simAllPoBtn = document.getElementById("simulateAllPlayoffsBtn");
+    if (simAllPoBtn) simAllPoBtn.addEventListener("click", simulateAllPlayoffs);
+
     // Schedule & Courts bindings
     root.querySelectorAll("[data-call-next]").forEach((btn) => {
       btn.addEventListener("click", () => callNextToCourt(btn.dataset.callNext));
@@ -2296,6 +2302,54 @@
     saveState();
     render();
     showToast(`Заполнено тестовых матчей: ${rem.length}`);
+  }
+
+  function simulateAllPlayoffs() {
+    let groupsFilled = 0;
+    let playoffsFilled = 0;
+
+    // 1. Заполняем незавершённые групповые матчи во всех лигах, чтобы сформировались все пары плей-офф
+    LEAGUE_IDS.forEach((lid) => {
+      const lState = state.leagues[lid];
+      lState.groupMatches.forEach((m) => {
+        const fmt = getGroupFormatSpec(lid, m.group);
+        if (!evaluateMatch(m.sets, fmt.bestOf).completed) {
+          m.sets = generateRandomSetsForFormat(fmt);
+          groupsFilled++;
+        }
+      });
+    });
+
+    // 2. Итеративно заполняем все стадии плей-офф (стыки, 1/2, финалы, утешительные) во всех лигах
+    const poFmt = getPlayoffFormatSpec();
+    LEAGUE_IDS.forEach((lid) => {
+      const ps = state.leagues[lid].playoffScores;
+      for (let pass = 0; pass < 5; pass++) {
+        const model = buildPlayoffModel(lid);
+        let filledInPass = false;
+        model.allPlayoffMatches.forEach((m) => {
+          if (m.p1Id && m.p2Id && !evaluateMatch(ps[m.id] || [], poFmt.bestOf).completed) {
+            ps[m.id] = generateRandomSetsForFormat(poFmt);
+            playoffsFilled++;
+            filledInPass = true;
+          }
+        });
+        if (!filledInPass) break;
+      }
+    });
+
+    // Освобождаем корты, если на них были завершённые матчи
+    if (playoffsFilled > 0 || groupsFilled > 0) {
+      state.courtAssignments = {};
+    }
+
+    saveState();
+    render();
+    if (playoffsFilled === 0 && groupsFilled === 0) {
+      showToast("Все матчи групп и плей-офф во всех лигах уже заполнены");
+    } else {
+      showToast(`Тест выполнен: групп +${groupsFilled}, плей-офф +${playoffsFilled}`);
+    }
   }
 
   // ---------- Modals ----------
